@@ -1,52 +1,29 @@
-import json, os, re
-
-M = {'happy': 'yay', 'sad': 'sorry', 'tired': 'rest', 'anxious': 'breathe',
-     'angry': 'vent', 'excited': 'woohoo', 'lonely': 'beside', 'bored': 'game'}
-W = re.findall
-
-def words(s):
-    return W(r'\w+', s)
-
-def names(s):
-    return [w for w in words(s) if w != 'I' and w[0].isupper()]
-
-ind = os.environ.get('MAKEFUN_INPUT_DIR', '/input')
-outd = os.environ.get('MAKEFUN_OUTPUT_DIR', '/output')
-
-for f in os.listdir(ind):
-    if not f.endswith('.in'):
-        continue
-    with open(os.path.join(ind, f)) as h:
-        c = json.load(h)
-    msg = c['message']
-    mw = {w.lower() for w in words(msg) if len(w) >= 3}
-    ul = [h[6:] for h in c['history'] if h.startswith('user: ')]
-    cl = [h[11:] for h in c['history'] if h.startswith('companion: ')]
-    req = []
-    for line in ul:
-        if any(len(w) >= 3 and w.lower() in mw for w in words(line)):
-            for n in names(line):
-                if n not in req:
-                    req.append(n)
-    reply = c['name'] + ', ' + M[c['mood']] + '! '
-    if req:
-        reply += 'i remember ' + ', '.join(req) + '.'
-    else:
-        reply += 'tell me more.'
-    if cl and [w.lower() for w in words(reply)] == [w.lower() for w in words(cl[-1])]:
-        reply += ' again.'
-    rem = []
-    cur = ''
-    for n in names(msg):
-        x = 'mentioned ' + n if not cur else cur + ' ' + n
-        if len(x) > 100:
-            rem.append(cur)
-            cur = 'mentioned ' + n
-        else:
-            cur = x
-    if cur:
-        rem.append(cur)
-    p = os.path.join(outd, f[:-3] + '.out')
-    with open(p, 'w') as o:
-        o.write(json.dumps({'reply': reply, 'remember': rem}) + '\n')
-    os.chmod(p, 0o644)
+import json,os,re
+M={'happy':'yay','sad':'sorry','tired':'rest','anxious':'breathe','angry':'vent','excited':'woohoo','lonely':'beside','bored':'game'}
+W=re.compile(r'\w+').findall
+N=lambda s:[x for x in W(s)if x!='I'and x[0].isupper()]
+I=os.getenv('MAKEFUN_INPUT_DIR')or'/input'
+O=os.getenv('MAKEFUN_OUTPUT_DIR')or'/output'
+for f in os.listdir(I):
+ if f[-3:]=='.in':
+  c=json.load(open(I+'/'+f,'rb'))
+  m=c['message']
+  g={x.lower()for x in W(m)if len(x)>2}
+  H=c['history']
+  u=[h[6:]for h in H if h[0]=='u']
+  v=[h[11:]for h in H if h[0]=='c']
+  q=[]
+  for l in u:
+   if any(len(x)>2 and x.lower()in g for x in W(l)):
+    for y in N(l):
+     if y not in q:q.append(y)
+  r=c['name']+', '+M[c['mood']]+'! '+('i remember '+' '.join(q)+'.'if q else'tell me more.')
+  if v and[x.lower()for x in W(r)]==[x.lower()for x in W(v[-1])]:r+=' again.'
+  e=[];t=''
+  for y in N(m):
+   if len(t)+1+len(y)>100:e.append(t);t='mentioned '+y
+   else:t=(t+' '+y)if t else'mentioned '+y
+  if t:e.append(t)
+  p=O+'/'+f[:-3]+'.out'
+  open(p,'w').write(json.dumps({'reply':r,'remember':e})+'\n')
+  os.chmod(p,0o644)
