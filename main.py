@@ -12,13 +12,9 @@ for f in os.listdir(I):
   H=c['history']
   u=[h[6:]for h in H if h[0]=='u']
   v=[h[11:]for h in H if h[0]=='c']
-  q=[]
-  for l in u:
-   if any(len(x)>2 and x.lower()in g for x in W(l)):
-    for y in N(l):
-     if y not in q:q.append(y)
+  q=list(dict.fromkeys(y for l in u if any(len(x)>2 and x.lower()in g for x in W(l))for y in N(l)))
   r=c['name']+', '+M[c['mood']]+'! '+('i remember '+' '.join(q)+'.'if q else'tell me more.')
-  if v and[x.lower()for x in W(r)]==[x.lower()for x in W(v[-1])]:r+=' again.'
+  if v and' '.join(W(r)).lower()==' '.join(W(v[-1])).lower():r+=' again.'
   e=[];t=''
   for y in N(m):
    if len(t)+1+len(y)>100:e.append(t);t='mentioned '+y
